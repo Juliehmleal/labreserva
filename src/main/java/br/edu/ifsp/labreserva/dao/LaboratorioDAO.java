@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -45,6 +46,23 @@ public class LaboratorioDAO {
         try (PreparedStatement ps = con.prepareStatement(COLUNAS + " WHERE codigo = ?")) {
             ps.setString(1, codigo);
             return primeiro(ps);
+        }
+    }
+
+    /** J04: insere e devolve o mesmo objeto com o id gerado pelo banco. */
+    public Laboratorio inserir(Laboratorio l) throws SQLException {
+        String sql = "INSERT INTO laboratorios (codigo, nome, capacidade, recursos, ativo) VALUES (?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, l.getCodigo());
+            ps.setString(2, l.getNome());
+            ps.setInt(3, l.getCapacidade());
+            ps.setString(4, l.getRecursos());
+            ps.setBoolean(5, l.isAtivo());
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) l.setId(keys.getLong(1));
+            }
+            return l;
         }
     }
 

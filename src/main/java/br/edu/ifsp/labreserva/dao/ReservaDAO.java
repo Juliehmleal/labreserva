@@ -37,6 +37,31 @@ public class ReservaDAO {
         }
     }
 
+    /** J04: insere e devolve o mesmo objeto, agora com o id gerado pelo banco. */
+    public Reserva inserir(Reserva r) throws SQLException {
+        String sql = """
+                INSERT INTO reservas (laboratorio_id, usuario_id, data, hora_inicio, hora_fim,
+                                      participantes, finalidade, status, grupo_recorrencia)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """;
+        try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setLong(1, r.getLaboratorioId());
+            ps.setLong(2, r.getUsuarioId());
+            ps.setDate(3, Date.valueOf(r.getData()));
+            ps.setTime(4, Time.valueOf(r.getHoraInicio()));
+            ps.setTime(5, Time.valueOf(r.getHoraFim()));
+            ps.setInt(6, r.getParticipantes());
+            ps.setString(7, r.getFinalidade());
+            ps.setString(8, r.getStatus().name());
+            ps.setString(9, r.getGrupoRecorrencia());
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) r.setId(keys.getLong(1));
+            }
+            return r;
+        }
+    }
+
     /**
      * J03: agenda de um laboratório em um intervalo de datas. Só entram as reservas
      * ativas (PENDENTE e CONFIRMADA), porque são as que ocupam a faixa.

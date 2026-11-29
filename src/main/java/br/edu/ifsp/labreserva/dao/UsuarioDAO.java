@@ -7,6 +7,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Optional;
 
 /** Acesso à tabela usuarios. A conexão vem de fora: quem controla a transação é o serviço. */
@@ -31,6 +32,22 @@ public class UsuarioDAO {
         try (PreparedStatement ps = con.prepareStatement(COLUNAS + " WHERE id = ?")) {
             ps.setLong(1, id);
             return primeiro(ps);
+        }
+    }
+
+    /** J04: insere e devolve o mesmo objeto com o id gerado pelo banco. */
+    public Usuario inserir(Usuario u) throws SQLException {
+        String sql = "INSERT INTO usuarios (nome, email, senha_hash, perfil) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, u.getNome());
+            ps.setString(2, u.getEmail());
+            ps.setString(3, u.getSenhaHash());
+            ps.setString(4, u.getPerfil().name());
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) u.setId(keys.getLong(1));
+            }
+            return u;
         }
     }
 
