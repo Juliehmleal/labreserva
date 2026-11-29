@@ -80,6 +80,21 @@ public class LaboratorioDAO {
         }
     }
 
+    /**
+     * J05: trava a linha do laboratório até o fim da transação (SELECT ... FOR UPDATE).
+     * Duas requisições para o mesmo laboratório entram em fila aqui; a segunda só verifica
+     * conflito depois do commit da primeira, e por isso não surgem duas reservas na mesma faixa.
+     * Devolve false se o laboratório não existe.
+     */
+    public boolean bloquear(long id) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement("SELECT id FROM laboratorios WHERE id = ? FOR UPDATE")) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
     private List<Laboratorio> lista(PreparedStatement ps) throws SQLException {
         List<Laboratorio> lista = new ArrayList<>();
         try (ResultSet rs = ps.executeQuery()) {
