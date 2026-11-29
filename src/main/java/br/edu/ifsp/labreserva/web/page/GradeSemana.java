@@ -32,7 +32,11 @@ public class GradeSemana {
         }
     }
 
+    /** Segunda-feira da semana do dia; no sábado e no domingo, a semana seguinte (a atual já acabou). */
     public static LocalDate inicioDaSemana(LocalDate dia) {
+        DayOfWeek d = dia.getDayOfWeek();
+        if (d == DayOfWeek.SATURDAY || d == DayOfWeek.SUNDAY)
+            return dia.with(TemporalAdjusters.next(DayOfWeek.MONDAY));
         return dia.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 
