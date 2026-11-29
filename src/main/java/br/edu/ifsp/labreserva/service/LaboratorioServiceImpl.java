@@ -3,7 +3,6 @@ package br.edu.ifsp.labreserva.service;
 import br.edu.ifsp.labreserva.dao.LaboratorioDAO;
 import br.edu.ifsp.labreserva.dto.UsuarioSessao;
 import br.edu.ifsp.labreserva.model.Laboratorio;
-import br.edu.ifsp.labreserva.model.enums.Perfil;
 import br.edu.ifsp.labreserva.validator.LaboratorioValidator;
 
 import javax.sql.DataSource;
@@ -84,7 +83,7 @@ public class LaboratorioServiceImpl implements LaboratorioService {
     }
 
     private static void exigirAdmin(UsuarioSessao u) {
-        if (u == null || u.getPerfil() != Perfil.ADMIN)
+        if (u == null || !u.getPerfil().isAdministrador())
             throw new AcessoNegadoException("Apenas administradores gerenciam laboratórios.");
     }
 }

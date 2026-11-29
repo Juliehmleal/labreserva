@@ -30,7 +30,6 @@ public class ReservaServiceImpl implements ReservaService {
     private static final LocalTime ABERTURA = LocalTime.of(7, 0);
     private static final LocalTime FECHAMENTO = LocalTime.of(23, 0);
     private static final int ANTECEDENCIA_DIAS = 30;
-    private static final int LIMITE_FUTURAS_ALUNO = 2;
 
     private final DataSource ds;
     private final Clock relogio;
@@ -58,11 +57,12 @@ public class ReservaServiceImpl implements ReservaService {
             ReservaDAO dao = new ReservaDAO(con);
             if (dao.existeConflito(r.getLaboratorioId(), r.getData(), r.getHoraInicio(), r.getHoraFim(), 0L))
                 throw new ConflitoHorarioException("Horário já reservado para este laboratório.");
-            if (usuario.getPerfil() == Perfil.ALUNO
-                    && dao.contarFuturasAtivas(usuario.getId(), hoje()) >= LIMITE_FUTURAS_ALUNO)
-                throw new RegraViolada("Alunos podem ter no máximo " + LIMITE_FUTURAS_ALUNO + " reservas futuras ativas.");
+            Perfil perfil = usuario.getPerfil();
+            if (perfil.temLimiteDeReservasFuturas()
+                    && dao.contarFuturasAtivas(usuario.getId(), hoje()) >= perfil.limiteReservasFuturas())
+                throw new RegraViolada("O seu perfil permite no máximo " + perfil.limiteReservasFuturas() + " reservas futuras ativas.");
             r.setUsuarioId(usuario.getId());
-            r.setStatus(statusInicial(usuario.getPerfil()));
+            r.setStatus(usuario.getPerfil().statusInicialDaReserva());
             r.setGrupoRecorrencia(null);
             return dao.inserir(r);
         });
@@ -75,7 +75,7 @@ public class ReservaServiceImpl implements ReservaService {
      */
     @Override
     public List<Reserva> reservarRecorrente(UsuarioSessao usuario, Reserva modelo, int semanas) {
-        if (usuario.getPerfil() == Perfil.ALUNO)
+        if (!usuario.getPerfil().podeReservarRecorrente())
             throw new AcessoNegadoException("Somente professores e administradores criam reservas recorrentes.");
         if (semanas < 2 || semanas > 8)
             throw new DadosInvalidosException("A recorrência deve ter de 2 a 8 semanas.");
@@ -113,7 +113,7 @@ public class ReservaServiceImpl implements ReservaService {
 
             for (Reserva r : ocorrencias) {
                 r.setUsuarioId(usuario.getId());
-                r.setStatus(statusInicial(usuario.getPerfil()));
+                r.setStatus(usuario.getPerfil().statusInicialDaReserva());
                 r.setGrupoRecorrencia(grupo);
                 dao.inserir(r);
             }
@@ -161,7 +161,7 @@ public class ReservaServiceImpl implements ReservaService {
             Reserva r = dao.buscarPorId(id)
                     .orElseThrow(() -> new NaoEncontradoException("Reserva não encontrada."));
 
-            boolean admin = usuario.getPerfil() == Perfil.ADMIN;
+            boolean admin = usuario.getPerfil().podeCancelarQualquerReserva();
             if (!admin && !r.getUsuarioId().equals(usuario.getId()))
                 throw new AcessoNegadoException("Você só pode cancelar as suas reservas.");
             if (!r.getStatus().estaAtiva())
@@ -215,7 +215,7 @@ public class ReservaServiceImpl implements ReservaService {
 
     @Override
     public List<Reserva> listar(UsuarioSessao usuario, StatusReserva status, Long laboratorioId) {
-        if (usuario.getPerfil() != Perfil.ADMIN)
+        if (!usuario.getPerfil().isAdministrador())
             return minhasReservas(usuario);
         return Transacao.executar(ds, con -> new ReservaDAO(con).listar(status, laboratorioId));
     }
@@ -249,8 +249,9 @@ public class ReservaServiceImpl implements ReservaService {
             throw new RegraViolada("Os laboratórios funcionam de segunda a sexta, das 07:00 às 23:00.");
 
         long horas = Duration.between(r.getHoraInicio(), r.getHoraFim()).toHours();
-        if (horas > limiteHoras(u.getPerfil()))
-            throw new RegraViolada("O limite para o seu perfil é de " + limiteHoras(u.getPerfil()) + " h por reserva.");
+        int limite = u.getPerfil().limiteHorasPorReserva();
+        if (horas > limite)
+            throw new RegraViolada("O limite para o seu perfil é de " + limite + " h por reserva.");
     }
 
     private void validarFormato(Reserva r) {
@@ -263,13 +264,6 @@ public class ReservaServiceImpl implements ReservaService {
         return LocalDate.now(relogio);
     }
 
-    private static StatusReserva statusInicial(Perfil perfil) {
-        return perfil == Perfil.ALUNO ? StatusReserva.PENDENTE : StatusReserva.CONFIRMADA;
-    }
-
-    private static int limiteHoras(Perfil perfil) {
-        return perfil == Perfil.ALUNO ? 2 : 4;
-    }
 
     private static Reserva copiar(Reserva base, LocalDate data) {
         Reserva r = new Reserva();
@@ -283,7 +277,7 @@ public class ReservaServiceImpl implements ReservaService {
     }
 
     private static void exigirAdmin(UsuarioSessao u) {
-        if (u.getPerfil() != Perfil.ADMIN)
+        if (u == null || !u.getPerfil().isAdministrador())
             throw new AcessoNegadoException("Apenas administradores podem executar esta operação.");
     }
 }
