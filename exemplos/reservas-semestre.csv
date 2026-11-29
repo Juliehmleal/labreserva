@@ -1,0 +1,8 @@
+laboratorio,data,inicio,fim,participantes,finalidade,semanas
+LAB02,2026-12-07,08:00,10:00,20,"Aula de algoritmos, turma A",1
+LAB02,2026-12-07,09:00,11:00,20,Linha que conflita com a anterior,1
+LAB01,2026-12-08,19:00,22:00,25,Aula noturna de redes,2
+LAB04,2026-12-09,10:00,12:00,10,Laboratório inativo deve falhar,1
+LAB03,2026-12-12,10:00,12:00,10,Sábado deve falhar,1
+LAB99,2026-12-10,10:00,12:00,10,Laboratório inexistente,1
+LAB03,2026-12-10,13:00,15:00,50,Capacidade excedida,1
