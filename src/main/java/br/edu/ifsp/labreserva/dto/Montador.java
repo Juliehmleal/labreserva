@@ -57,6 +57,19 @@ public final class Montador {
         return lista.stream().map(Montador::paraDTO).toList();
     }
 
+    /** D03: só as faixas (data, início e fim); nada de quem reservou nem para quê. */
+    public static AgendaPublicaDTO agendaPublica(Laboratorio lab, LocalDate segunda, List<Reserva> reservas) {
+        AgendaPublicaDTO d = new AgendaPublicaDTO();
+        d.laboratorio = lab.getCodigo();
+        d.nomeLaboratorio = lab.getNome();
+        d.semanaInicio = segunda.toString();
+        d.semanaFim = segunda.plusDays(4).toString();
+        for (Reserva r : reservas)
+            d.faixasOcupadas.add(new AgendaPublicaDTO.FaixaOcupadaDTO(
+                    r.getData().toString(), r.getHoraInicio().toString(), r.getHoraFim().toString()));
+        return d;
+    }
+
     // ---------- DTO -> entidade ----------
 
     public static Laboratorio paraEntidade(LaboratorioDTO d) {
