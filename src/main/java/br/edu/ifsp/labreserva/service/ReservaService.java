@@ -118,6 +118,34 @@ public class ReservaService {
             return ocorrencias;
         });
     }
+
+    /**
+     * J07 e regra 7: aprova uma pendente. Na mesma transação, trava o laboratório,
+     * relê a reserva, verifica de novo os conflitos e só então altera o status.
+     */
+    public void aprovar(UsuarioSessao usuario, long id) {
+        exigirAdmin(usuario);
+        Transacao.atualizar(ds, con -> {
+            ReservaDAO dao = new ReservaDAO(con);
+            Reserva inicial = dao.buscarPorId(id)
+                    .orElseThrow(() -> new NaoEncontradoException("Reserva não encontrada."));
+            bloquearLaboratorio(con, inicial.getLaboratorioId());
+
+            // Relê depois do lock: outro administrador pode ter mudado o status enquanto esperávamos.
+            Reserva atual = dao.buscarPorId(id)
+                    .orElseThrow(() -> new NaoEncontradoException("Reserva não encontrada."));
+            if (atual.getStatus() != StatusReserva.PENDENTE)
+                throw new RegraViolada("Só reservas pendentes podem ser aprovadas.");
+
+            boolean conflitaComConfirmada = dao.sobrepostas(atual.getLaboratorioId(), atual.getData(),
+                            atual.getHoraInicio(), atual.getHoraFim(), id).stream()
+                    .anyMatch(o -> o.getStatus() == StatusReserva.CONFIRMADA);
+            if (conflitaComConfirmada)
+                throw new ConflitoHorarioException("Não é possível aprovar: a faixa já está confirmada para outra reserva.");
+
+            dao.atualizarStatus(id, StatusReserva.CONFIRMADA);
+        });
+    }
     // ---------- Regras da seção 2 ----------
 
     private void bloquearLaboratorio(Connection con, Long labId) throws SQLException {
@@ -178,5 +206,10 @@ public class ReservaService {
         r.setParticipantes(base.getParticipantes());
         r.setFinalidade(base.getFinalidade());
         return r;
+    }
+
+    private static void exigirAdmin(UsuarioSessao u) {
+        if (u.getPerfil() != Perfil.ADMIN)
+            throw new AcessoNegadoException("Apenas administradores podem executar esta operação.");
     }
 }

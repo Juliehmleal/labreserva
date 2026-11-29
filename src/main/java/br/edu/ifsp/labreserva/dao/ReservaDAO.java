@@ -169,6 +169,15 @@ public class ReservaDAO {
         }
     }
 
+    /** Altera o status de uma reserva. Devolve false se o id não existe. */
+    public boolean atualizarStatus(long id, StatusReserva status) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement("UPDATE reservas SET status = ? WHERE id = ?")) {
+            ps.setString(1, status.name());
+            ps.setLong(2, id);
+            return ps.executeUpdate() == 1;
+        }
+    }
+
     private List<Reserva> executar(PreparedStatement ps) throws SQLException {
         List<Reserva> lista = new ArrayList<>();
         try (ResultSet rs = ps.executeQuery()) {
