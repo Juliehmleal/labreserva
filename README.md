@@ -115,6 +115,18 @@ CLI (ImportadorReservas) ─► Service Layer (service) ─► DAO (dao) ─► 
 
 As exceções da aplicação viram status HTTP num só lugar (`web.StatusHttp`): `DadosInvalidosException` 400, `NaoAutenticadoException` 401, `AcessoNegadoException` 403, `NaoEncontradoException` 404, `ConflitoHorarioException` 409, `RegraViolada` 422. Na API toda resposta de erro é `{"erro": "..."}`; na web, 403, 404 e 500 têm páginas próprias.
 
+### Onde ficam as transações (J05 a J07)
+
+Quem controla a transação é o **serviço**, nunca o DAO. A classe `service.Transacao` pega uma conexão do `DataSource`, desliga o auto-commit, executa a operação, faz `commit` ou `rollback` e devolve a conexão ao pool num `try-with-resources`. Os DAOs recebem essa mesma `Connection` no construtor, então todas as consultas e gravações de uma operação participam da mesma transação.
+
+| Operação | Como fica atômica |
+|----------|-------------------|
+| `reservar` (J05) | `SELECT ... FOR UPDATE` na linha do laboratório (`LaboratorioDAO.bloquear`), depois as regras, a verificação de conflito e o `INSERT`, tudo na mesma transação. Duas requisições simultâneas para o mesmo laboratório ficam em fila no lock; a segunda só verifica o conflito depois do commit da primeira, e por isso recebe 409 em vez de gravar uma reserva duplicada. |
+| `reservarRecorrente` (J06) | Mesmo lock; todas as semanas são verificadas antes de qualquer `INSERT`. Se uma falhar, nada é gravado e a mensagem lista as datas que falharam (409 se houve conflito de horário, 422 se foi outra regra). |
+| `aprovar` (J07) | Trava o laboratório, relê a reserva (outro admin pode ter mudado o status), verifica de novo se a faixa conflita com uma reserva confirmada e só então muda o status para `CONFIRMADA`. |
+
+A regra de sobreposição usa `hora_inicio < fim_novo AND hora_fim > inicio_novo`: uma reserva que termina às 10:00 e outra que começa às 10:00 não conflitam.
+
 ### Cookie × sessão: último laboratório consultado (S05)
 
 A agenda reabre no último laboratório consultado, guardado no cookie `ultimoLab` (HttpOnly, 30 dias), e não na sessão, porque:
