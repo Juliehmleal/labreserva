@@ -138,6 +138,12 @@ A agenda reabre no último laboratório consultado, guardado no cookie `ultimoLa
 
 O cookie `lembrarEmail` (S04) segue a mesma lógica: guarda só o e-mail, por 30 dias, HttpOnly, e nunca a senha.
 
+### Conexões: JNDI no Tomcat e DriverManager no importador (N01 a N03)
+
+- **Na aplicação web**, o `DataSource` `jdbc/LabReservaDB` é declarado no `META-INF/context.xml` e criado pelo Tomcat, com pool DBCP2. A classe `web.DataSourceJndi` faz o *lookup* em `java:comp/env/jdbc/LabReservaDB` uma única vez e entrega o mesmo `DataSource` para `service.Servicos`. Nenhum código que roda no Tomcat chama `DriverManager`.
+- **No importador de linha de comando**, não existe Tomcat, então não existe JNDI nem o pool. O `cli.ImportadorReservas` cria um `cli.DataSourceLinhaDeComando`, uma implementação simples de `javax.sql.DataSource` que abre uma conexão por `DriverManager.getConnection` a cada pedido. URL, usuário e senha vêm das propriedades `-Dlabreserva.db.url`, `-Dlabreserva.db.user` e `-Dlabreserva.db.password` ou das variáveis de ambiente `LABRESERVA_DB_URL`, `LABRESERVA_DB_USER` e `LABRESERVA_DB_PASSWORD` (nunca de um arquivo versionado). Como os serviços dependem só da interface `DataSource`, o importador usa exatamente o mesmo `ReservaService` da web.
+- **Devolução ao pool (N03).** Toda conexão é aberta num `try-with-resources` (`Transacao`, `CicloDeVidaAplicacao`), então o `close()`, que no pool significa devolver, acontece mesmo quando há exceção. Antes de devolver, `Transacao` religa o auto-commit, e uma falha no rollback é anexada à exceção original em vez de escondê-la.
+
 ### Ordem dos filtros (F05)
 
 A ordem é declarada no `web.xml` pelos `<filter-mapping>`, porque anotações `@WebFilter` não garantem ordem.
