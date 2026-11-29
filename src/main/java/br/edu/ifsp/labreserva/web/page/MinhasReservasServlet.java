@@ -2,6 +2,8 @@ package br.edu.ifsp.labreserva.web.page;
 
 import br.edu.ifsp.labreserva.dto.UsuarioSessao;
 import br.edu.ifsp.labreserva.model.Reserva;
+import br.edu.ifsp.labreserva.service.DadosInvalidosException;
+import br.edu.ifsp.labreserva.service.LabReservaException;
 import br.edu.ifsp.labreserva.service.ReservaServiceImpl;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -32,5 +34,19 @@ public class MinhasReservasServlet extends PaginaBase {
         req.setAttribute("reservas", reservas);
         req.setAttribute("cancelaveis", cancelaveis);
         exibir(req, resp, "minhas-reservas", "Minhas reservas");
+    }
+
+    /** W03: cancelar é um POST que sempre termina em redirect, com a mensagem numa flash. */
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        Long id = longOuNull(req.getParameter("id"));
+        try {
+            if (id == null) throw new DadosInvalidosException("Reserva não informada.");
+            servicos().reservas().cancelar(usuario(req), id);
+            Flash.sucesso(req, "Reserva #" + id + " cancelada. A faixa foi liberada na agenda.");
+        } catch (LabReservaException e) {
+            Flash.erro(req, e.getMessage());
+        }
+        redirecionar(req, resp, "/minhas-reservas");
     }
 }

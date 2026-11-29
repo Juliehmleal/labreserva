@@ -35,6 +35,7 @@ public abstract class PaginaBase extends HttpServlet {
     protected void exibir(HttpServletRequest req, HttpServletResponse resp, String jsp, String titulo)
             throws ServletException, IOException {
         req.setAttribute("titulo", titulo);
+        Flash.consumir(req);
         req.getRequestDispatcher("/WEB-INF/jsp/" + jsp + ".jsp").forward(req, resp);
     }
 

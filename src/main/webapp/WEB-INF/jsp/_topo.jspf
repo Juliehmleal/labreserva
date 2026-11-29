@@ -33,6 +33,9 @@
     <c:if test="${not empty flash}">
         <p class="aviso sucesso"><c:out value="${flash}"/></p>
     </c:if>
+    <c:if test="${not empty flashErro}">
+        <p class="aviso erro"><c:out value="${flashErro}"/></p>
+    </c:if>
     <c:if test="${not empty erros}">
         <div class="aviso erro">
             <ul>
