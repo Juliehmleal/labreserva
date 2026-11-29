@@ -1,5 +1,6 @@
 package br.edu.ifsp.labreserva.dao;
 
+import br.edu.ifsp.labreserva.dto.DashboardDTO;
 import br.edu.ifsp.labreserva.model.Reserva;
 import br.edu.ifsp.labreserva.model.enums.StatusReserva;
 
@@ -7,7 +8,9 @@ import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Acesso à tabela reservas. Todo SQL usa PreparedStatement; nenhum valor é concatenado (J02). */
@@ -175,6 +178,107 @@ public class ReservaDAO {
             ps.setString(1, status.name());
             ps.setLong(2, id);
             return ps.executeUpdate() == 1;
+        }
+    }
+
+    // ---------- D02: consultas agregadas do dashboard (GROUP BY no banco, não laços em Java) ----------
+
+    /**
+     * Ocupação de cada laboratório ativo entre as datas: horas reservadas (PENDENTE e CONFIRMADA)
+     * e o percentual sobre as horas disponíveis no período (horasDisponiveis).
+     */
+    public List<DashboardDTO.OcupacaoDTO> ocupacaoPorLaboratorio(LocalDate inicio, LocalDate fim, int horasDisponiveis)
+            throws SQLException {
+        String sql = """
+                SELECT l.codigo, l.nome,
+                       COALESCE(SUM(TIME_TO_SEC(r.hora_fim) - TIME_TO_SEC(r.hora_inicio)), 0) / 3600 AS horas,
+                       ROUND(COALESCE(SUM(TIME_TO_SEC(r.hora_fim) - TIME_TO_SEC(r.hora_inicio)), 0) / 3600 * 100 / ?, 1) AS percentual
+                  FROM laboratorios l
+                  LEFT JOIN reservas r
+                         ON r.laboratorio_id = l.id
+                        AND r.status IN ('PENDENTE','CONFIRMADA')
+                        AND r.data BETWEEN ? AND ?
+                 WHERE l.ativo = TRUE
+                 GROUP BY l.id, l.codigo, l.nome
+                 ORDER BY l.codigo
+                """;
+        List<DashboardDTO.OcupacaoDTO> lista = new ArrayList<>();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, horasDisponiveis);
+            ps.setDate(2, Date.valueOf(inicio));
+            ps.setDate(3, Date.valueOf(fim));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    DashboardDTO.OcupacaoDTO o = new DashboardDTO.OcupacaoDTO();
+                    o.codigo = rs.getString("codigo");
+                    o.nome = rs.getString("nome");
+                    o.horasReservadas = rs.getDouble("horas");
+                    o.percentual = rs.getDouble("percentual");
+                    lista.add(o);
+                }
+            }
+        }
+        return lista;
+    }
+
+    /** Quantidade de reservas por status. */
+    public Map<String, Integer> contarPorStatus() throws SQLException {
+        Map<String, Integer> mapa = new LinkedHashMap<>();
+        String sql = "SELECT status, COUNT(*) AS total FROM reservas GROUP BY status";
+        try (PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) mapa.put(rs.getString("status"), rs.getInt("total"));
+        }
+        return mapa;
+    }
+
+    /** Laboratórios com mais horas confirmadas. */
+    public List<DashboardDTO.LaboratorioUsoDTO> maisUsados(int limite) throws SQLException {
+        String sql = """
+                SELECT l.codigo, l.nome, COUNT(*) AS reservas,
+                       SUM(TIME_TO_SEC(r.hora_fim) - TIME_TO_SEC(r.hora_inicio)) / 3600 AS horas
+                  FROM reservas r
+                  JOIN laboratorios l ON l.id = r.laboratorio_id
+                 WHERE r.status = 'CONFIRMADA'
+                 GROUP BY l.id, l.codigo, l.nome
+                 ORDER BY horas DESC, reservas DESC, l.codigo
+                 LIMIT ?
+                """;
+        List<DashboardDTO.LaboratorioUsoDTO> lista = new ArrayList<>();
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, limite);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    DashboardDTO.LaboratorioUsoDTO u = new DashboardDTO.LaboratorioUsoDTO();
+                    u.codigo = rs.getString("codigo");
+                    u.nome = rs.getString("nome");
+                    u.reservas = rs.getInt("reservas");
+                    u.horas = rs.getDouble("horas");
+                    lista.add(u);
+                }
+            }
+        }
+        return lista;
+    }
+
+    /** Hora de início mais procurada entre as reservas ativas; null se não houver reservas. */
+    public DashboardDTO.HorarioPicoDTO horarioMaiorProcura() throws SQLException {
+        String sql = """
+                SELECT HOUR(hora_inicio) AS hora, COUNT(*) AS total
+                  FROM reservas
+                 WHERE status IN ('PENDENTE','CONFIRMADA')
+                 GROUP BY HOUR(hora_inicio)
+                 ORDER BY total DESC, hora
+                 LIMIT 1
+                """;
+        try (PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (!rs.next()) return null;
+            int h = rs.getInt("hora");
+            DashboardDTO.HorarioPicoDTO p = new DashboardDTO.HorarioPicoDTO();
+            p.faixa = String.format("%02d:00–%02d:00", h, h + 1);
+            p.reservas = rs.getInt("total");
+            return p;
         }
     }
 

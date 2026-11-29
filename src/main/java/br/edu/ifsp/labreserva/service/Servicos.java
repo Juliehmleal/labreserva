@@ -13,14 +13,17 @@ public final class Servicos {
     private final AuthService auth;
     private final LaboratorioService laboratorios;
     private final ReservaService reservas;
+    private final DashboardService dashboard;
 
     public Servicos(DataSource ds) {
         this.auth = new AuthServiceImpl(ds);
         this.laboratorios = new LaboratorioServiceImpl(ds);
         this.reservas = new ReservaServiceImpl(ds);
+        this.dashboard = new DashboardServiceImpl(ds);
     }
 
     public AuthService auth() { return auth; }
     public LaboratorioService laboratorios() { return laboratorios; }
     public ReservaService reservas() { return reservas; }
+    public DashboardService dashboard() { return dashboard; }
 }
