@@ -216,6 +216,6 @@ Resultado do Collection Runner:
 
 | Nome completo | Prontuário | GitHub | Temas |
 |---------------|-----------|--------|-------|
-| Julie Hervias Mendes Leal | SP_______ | [@Juliehmleal](https://github.com/Juliehmleal) | J (JDBC, DAO e transações), W (padrões web) |
-| Douglas Wallace | SP_______ | [@Douglas-Wallace](https://github.com/Douglas-Wallace) | F (filtros e listeners), S (sessões e cookies), N (JNDI e pool) |
-| Isabella Regina de Lima | SP_______ | [@IsabellaReginadeLima](https://github.com/IsabellaReginadeLima) | L (Service Layer), D (DTO), A (API e Postman) |
+| Julie Hervias Mendes Leal | AQ3045757 | [@Juliehmleal](https://github.com/Juliehmleal) | J (JDBC, DAO e transações), W (padrões web) |
+| Douglas Wallace Dias Faria dos Santos | AQ3037576 | [@Douglas-Wallace](https://github.com/Douglas-Wallace) | F (filtros e listeners), S (sessões e cookies), N (JNDI e pool) |
+| Isabella Regina de Lima | AQ303755X | [@IsabellaReginadeLima](https://github.com/IsabellaReginadeLima) | L (Service Layer), D (DTO), A (API e Postman) |
