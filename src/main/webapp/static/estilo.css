@@ -1,0 +1,74 @@
+:root {
+    --verde: #2e7d32;
+    --verde-claro: #e8f5e9;
+    --amarelo: #fff3cd;
+    --vermelho: #c62828;
+    --vermelho-claro: #fdecea;
+    --cinza: #f5f5f5;
+    --borda: #d0d7de;
+    --texto: #1f2328;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--texto);
+    background: #fff;
+}
+
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+
+.topo {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+    padding: 10px 16px; background: var(--verde); color: #fff;
+}
+.topo a { color: #fff; text-decoration: none; }
+.topo nav { display: flex; flex-wrap: wrap; gap: 14px; }
+.topo .marca { font-weight: 700; font-size: 1.2rem; }
+.topo .sair { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+h1 { font-size: 1.5rem; }
+
+.aviso { padding: 10px 14px; border-radius: 6px; margin: 12px 0; }
+.aviso ul { margin: 0; padding-left: 18px; }
+.sucesso { background: var(--verde-claro); border: 1px solid var(--verde); }
+.erro { background: var(--vermelho-claro); border: 1px solid var(--vermelho); }
+
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td { border: 1px solid var(--borda); padding: 6px 8px; text-align: left; vertical-align: top; }
+th { background: var(--cinza); }
+
+form.formulario { display: grid; gap: 10px; max-width: 460px; }
+form.formulario label { display: grid; gap: 4px; font-weight: 600; }
+input, select, textarea, button { font: inherit; padding: 6px 8px; }
+button { cursor: pointer; border: 1px solid var(--borda); border-radius: 6px; background: #fff; }
+button.principal { background: var(--verde); color: #fff; border-color: var(--verde); }
+button.perigo { color: var(--vermelho); border-color: var(--vermelho); }
+form.inline { display: inline; }
+
+.filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 10px 0; }
+
+.grade td { text-align: center; min-width: 90px; height: 32px; }
+.grade td.livre a { color: var(--verde); text-decoration: none; }
+.grade td.PENDENTE { background: var(--amarelo); }
+.grade td.CONFIRMADA { background: #c8e6c9; }
+
+.status { font-weight: 600; }
+.status.PENDENTE { color: #8a6d00; }
+.status.CONFIRMADA { color: var(--verde); }
+.status.RECUSADA, .status.CANCELADA { color: #666; }
+
+.cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.cartao { border: 1px solid var(--borda); border-radius: 8px; padding: 12px; }
+.cartao .numero { font-size: 1.8rem; font-weight: 700; }
+.barra { background: var(--cinza); border-radius: 4px; height: 10px; }
+.barra span { display: block; height: 10px; border-radius: 4px; background: var(--verde); }
+
+.rodape { text-align: center; color: #666; font-size: .85rem; padding: 24px 16px; }
+
+@media (max-width: 600px) {
+    .grade { font-size: .8rem; }
+    .grade td { min-width: 50px; }
+}
