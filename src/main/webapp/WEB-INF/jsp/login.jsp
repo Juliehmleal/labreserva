@@ -8,7 +8,7 @@
     <label>Senha
         <input type="password" name="senha" autocomplete="current-password" required>
     </label>
-    <label><input type="checkbox" name="lembrar" value="sim" ${form_lembrar ? 'checked' : ''}> Lembrar meu e-mail neste navegador (30 dias)</label>
+    <label class="opcao"><input type="checkbox" name="lembrar" value="sim" ${form_lembrar ? 'checked' : ''}> Lembrar meu e-mail neste navegador (30 dias)</label>
     <button class="principal" type="submit">Entrar</button>
 </form>
 <p><a href="${ctx}/api/publico/agenda?lab=LAB01">Agenda pública (sem login, em JSON)</a></p>

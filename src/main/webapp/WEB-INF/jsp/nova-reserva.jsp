@@ -43,7 +43,7 @@
     <c:if test="${podeRecorrencia}">
         <fieldset>
             <legend>Recorrência</legend>
-            <label><input type="checkbox" name="recorrente" value="sim" ${form_recorrente ? 'checked' : ''}>
+            <label class="opcao"><input type="checkbox" name="recorrente" value="sim" ${form_recorrente ? 'checked' : ''}>
                 Repetir a mesma faixa toda semana</label>
             <label>Número de semanas (2 a 8)
                 <input type="number" name="semanas" min="2" max="8" value="<c:out value='${form_semanas}'/>">

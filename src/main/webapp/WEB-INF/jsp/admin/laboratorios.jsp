@@ -42,7 +42,7 @@
     <label>Recursos
         <input name="recursos" maxlength="255" value="<c:out value='${form.recursos}'/>">
     </label>
-    <label><input type="checkbox" name="ativo" value="sim" ${form.ativo ? 'checked' : ''}> Ativo (recebe reservas)</label>
+    <label class="opcao"><input type="checkbox" name="ativo" value="sim" ${form.ativo ? 'checked' : ''}> Ativo (recebe reservas)</label>
     <div>
         <button class="principal" type="submit">Salvar</button>
         <c:if test="${not empty form.id}"><a href="${ctx}/admin/laboratorios">Cancelar edição</a></c:if>

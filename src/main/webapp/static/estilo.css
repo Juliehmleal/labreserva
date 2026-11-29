@@ -42,6 +42,7 @@ th { background: var(--cinza); }
 
 form.formulario { display: grid; gap: 10px; max-width: 460px; }
 form.formulario label { display: grid; gap: 4px; font-weight: 600; }
+form.formulario label.opcao { display: flex; align-items: center; gap: 8px; font-weight: normal; }
 input, select, textarea, button { font: inherit; padding: 6px 8px; }
 button { cursor: pointer; border: 1px solid var(--borda); border-radius: 6px; background: #fff; }
 button.principal { background: var(--verde); color: #fff; border-color: var(--verde); }
