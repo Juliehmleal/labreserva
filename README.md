@@ -194,7 +194,7 @@ Exemplo de corpo de `POST /api/reservas` (o usuário vem da sessão, nunca do co
 3. Escolha o ambiente **LabReserva (local)** no canto superior direito. Se o contexto da aplicação não for `/labreserva`, ajuste `baseUrl`.
 4. Clique com o botão direito na coleção → *Run collection* → *Run LabReserva*, mantendo a ordem.
 
-A coleção tem uma pasta por recurso (Auth, Laboratórios, Reservas, Dashboard, Agenda pública) e 38 requisições, todas com teste de status na aba *Tests*, cobrindo 200, 201, 204, 400, 401, 403, 404, 409 e 422. O login é por sessão: o Postman guarda o cookie `JSESSIONID` e as requisições de login no meio da coleção trocam de usuário. As datas são calculadas no *pre-request* da coleção, então ela funciona em qualquer dia.
+A coleção tem uma pasta por recurso (Auth, Laboratórios, Reservas, Dashboard, Agenda pública) e 39 requisições, todas com teste de status na aba *Tests*, cobrindo 200, 201, 204, 400, 401, 403, 404, 409 e 422. O login é por sessão: o Postman guarda o cookie `JSESSIONID` e as requisições de login no meio da coleção trocam de usuário. As datas são calculadas no *pre-request* da coleção, então ela funciona em qualquer dia.
 
 Resultado do Collection Runner:
 
