@@ -10,6 +10,15 @@
         <welcome-file>agenda</welcome-file>
     </welcome-file-list>
 
+    <!-- S02: a sessão expira após 30 minutos sem uso; o cookie de sessão não é lido por JavaScript. -->
+    <session-config>
+        <session-timeout>30</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>
+    </session-config>
+
     <!-- W01: JSPs só com EL e JSTL. Qualquer scriptlet vira erro de compilação da página. -->
     <jsp-config>
         <jsp-property-group>
