@@ -66,6 +66,58 @@ public class ReservaService {
             return dao.inserir(r);
         });
     }
+
+    /**
+     * J06: reserva recorrente, a mesma faixa toda semana por 2 a 8 semanas. É tudo ou nada:
+     * todas as ocorrências são verificadas antes de qualquer inserção, e se alguma falhar
+     * nenhuma é gravada e a exceção lista as datas que falharam.
+     */
+    public List<Reserva> criarRecorrente(UsuarioSessao usuario, Reserva modelo, int semanas) {
+        if (usuario.getPerfil() == Perfil.ALUNO)
+            throw new AcessoNegadoException("Somente professores e administradores criam reservas recorrentes.");
+        if (semanas < 2 || semanas > 8)
+            throw new DadosInvalidosException("A recorrência deve ter de 2 a 8 semanas.");
+        validarFormato(modelo);
+
+        String grupo = UUID.randomUUID().toString();
+        return Transacao.executar(ds, con -> {
+            bloquearLaboratorio(con, modelo.getLaboratorioId());
+            ReservaDAO dao = new ReservaDAO(con);
+
+            List<Reserva> ocorrencias = new ArrayList<>();
+            List<String> falhas = new ArrayList<>();
+            boolean houveConflito = false;
+            for (int i = 0; i < semanas; i++) {
+                Reserva r = copiar(modelo, modelo.getData().plusWeeks(i));
+                try {
+                    verificarRegras(con, usuario, r);
+                    if (dao.existeConflito(r.getLaboratorioId(), r.getData(), r.getHoraInicio(), r.getHoraFim(), 0L)) {
+                        houveConflito = true;
+                        falhas.add(r.getData() + " (horário já reservado)");
+                    } else {
+                        ocorrencias.add(r);
+                    }
+                } catch (NaoEncontradoException e) {
+                    throw e;
+                } catch (LabReservaException e) {
+                    falhas.add(r.getData() + " (" + e.getMessage() + ")");
+                }
+            }
+
+            if (!falhas.isEmpty()) {
+                String msg = "Nenhuma reserva foi criada. Datas com falha: " + String.join("; ", falhas);
+                throw houveConflito ? new ConflitoHorarioException(msg) : new RegraViolada(msg);
+            }
+
+            for (Reserva r : ocorrencias) {
+                r.setUsuarioId(usuario.getId());
+                r.setStatus(statusInicial(usuario.getPerfil()));
+                r.setGrupoRecorrencia(grupo);
+                dao.inserir(r);
+            }
+            return ocorrencias;
+        });
+    }
     // ---------- Regras da seção 2 ----------
 
     private void bloquearLaboratorio(Connection con, Long labId) throws SQLException {
@@ -115,5 +167,16 @@ public class ReservaService {
 
     private static int limiteHoras(Perfil perfil) {
         return perfil == Perfil.ALUNO ? 2 : 4;
+    }
+
+    private static Reserva copiar(Reserva base, LocalDate data) {
+        Reserva r = new Reserva();
+        r.setLaboratorioId(base.getLaboratorioId());
+        r.setData(data);
+        r.setHoraInicio(base.getHoraInicio());
+        r.setHoraFim(base.getHoraFim());
+        r.setParticipantes(base.getParticipantes());
+        r.setFinalidade(base.getFinalidade());
+        return r;
     }
 }
