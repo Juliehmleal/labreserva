@@ -37,6 +37,16 @@
         <url-pattern>/*</url-pattern>
     </filter-mapping>
 
+    <filter>
+        <filter-name>Autorizacao</filter-name>
+        <filter-class>br.edu.ifsp.labreserva.filter.FiltroAutorizacao</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>Autorizacao</filter-name>
+        <url-pattern>/admin/*</url-pattern>
+        <url-pattern>/api/*</url-pattern>
+    </filter-mapping>
+
     <!-- W06: páginas de erro próprias da interface web (a API responde JSON no FrontController) -->
     <error-page>
         <error-code>403</error-code>
