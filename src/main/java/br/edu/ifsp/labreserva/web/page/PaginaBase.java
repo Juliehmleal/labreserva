@@ -1,8 +1,10 @@
 package br.edu.ifsp.labreserva.web.page;
 
 import br.edu.ifsp.labreserva.dto.UsuarioSessao;
+import br.edu.ifsp.labreserva.service.LabReservaException;
 import br.edu.ifsp.labreserva.service.Servicos;
 import br.edu.ifsp.labreserva.web.Aplicacao;
+import br.edu.ifsp.labreserva.web.StatusHttp;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,6 +23,22 @@ import java.time.format.DateTimeParseException;
 public abstract class PaginaBase extends HttpServlet {
 
     public static final String ATRIBUTO_USUARIO = "usuario";
+
+    /**
+     * W06: exceção da aplicação que escapa de uma página vira o status correspondente (L04),
+     * e o web.xml leva às páginas de erro próprias de 403, 404 e 500.
+     */
+    @Override
+    protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        try {
+            super.service(req, resp);
+        } catch (LabReservaException e) {
+            if (resp.isCommitted()) throw e;
+            int status = StatusHttp.de(e);
+            if (status == HttpServletResponse.SC_INTERNAL_SERVER_ERROR) log("Erro na página " + req.getRequestURI(), e);
+            resp.sendError(status, e.getMessage());
+        }
+    }
 
     protected Servicos servicos() {
         return Aplicacao.servicos();
