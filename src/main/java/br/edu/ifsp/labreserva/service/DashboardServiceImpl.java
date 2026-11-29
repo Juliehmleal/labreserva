@@ -28,7 +28,11 @@ public class DashboardServiceImpl implements DashboardService {
         if (usuario == null || !usuario.getPerfil().isAdministrador())
             throw new AcessoNegadoException("Apenas administradores veem o dashboard.");
 
-        LocalDate segunda = diaDaSemana.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        // No sábado e no domingo a semana útil já acabou: o dashboard mostra a seguinte.
+        DayOfWeek diaSemana = diaDaSemana.getDayOfWeek();
+        LocalDate segunda = (diaSemana == DayOfWeek.SATURDAY || diaSemana == DayOfWeek.SUNDAY)
+                ? diaDaSemana.with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                : diaDaSemana.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         LocalDate sexta = segunda.plusDays(4);
 
         return Transacao.executar(ds, con -> {
