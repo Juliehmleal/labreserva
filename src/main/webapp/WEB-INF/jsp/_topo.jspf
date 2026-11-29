@@ -1,0 +1,45 @@
+<%@ page contentType="text/html; charset=UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}" scope="request"/>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><c:out value="${empty titulo ? 'LabReserva' : titulo.concat(' · LabReserva')}"/></title>
+    <link rel="stylesheet" href="${ctx}/static/estilo.css">
+</head>
+<body>
+<header class="topo">
+    <a class="marca" href="${ctx}/agenda">LabReserva</a>
+    <c:if test="${not empty sessionScope.usuario}">
+        <nav>
+            <a href="${ctx}/agenda">Agenda</a>
+            <a href="${ctx}/reservas/nova">Nova reserva</a>
+            <a href="${ctx}/minhas-reservas">Minhas reservas</a>
+            <c:if test="${sessionScope.usuario.admin}">
+                <a href="${ctx}/admin/pendentes">Pendentes</a>
+                <a href="${ctx}/admin/laboratorios">Laboratórios</a>
+                <a href="${ctx}/admin/dashboard">Dashboard</a>
+            </c:if>
+        </nav>
+        <form class="sair" method="post" action="${ctx}/logout">
+            <span><c:out value="${sessionScope.usuario.nome}"/> (<c:out value="${sessionScope.usuario.perfil}"/>)</span>
+            <button type="submit">Sair</button>
+        </form>
+    </c:if>
+</header>
+<main>
+    <c:if test="${not empty flash}">
+        <p class="aviso sucesso"><c:out value="${flash}"/></p>
+    </c:if>
+    <c:if test="${not empty flashErro}">
+        <p class="aviso erro"><c:out value="${flashErro}"/></p>
+    </c:if>
+    <c:if test="${not empty erros}">
+        <div class="aviso erro">
+            <ul>
+                <c:forEach var="e" items="${erros}"><li><c:out value="${e}"/></li></c:forEach>
+            </ul>
+        </div>
+    </c:if>

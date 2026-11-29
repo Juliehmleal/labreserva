@@ -6,6 +6,37 @@
 
     <display-name>LabReserva</display-name>
 
+    <welcome-file-list>
+        <welcome-file>agenda</welcome-file>
+    </welcome-file-list>
+
+    <!-- W01: JSPs só com EL e JSTL. Qualquer scriptlet vira erro de compilação da página. -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+            <scripting-invalid>true</scripting-invalid>
+        </jsp-property-group>
+    </jsp-config>
+
+    <!-- W06: páginas de erro próprias da interface web (a API responde JSON no FrontController) -->
+    <error-page>
+        <error-code>403</error-code>
+        <location>/WEB-INF/jsp/erro/403.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>404</error-code>
+        <location>/WEB-INF/jsp/erro/404.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/jsp/erro/500.jsp</location>
+    </error-page>
+    <error-page>
+        <exception-type>java.lang.Throwable</exception-type>
+        <location>/WEB-INF/jsp/erro/500.jsp</location>
+    </error-page>
+
     <!-- N02: referência ao DataSource declarado no META-INF/context.xml -->
     <resource-ref>
         <res-ref-name>jdbc/LabReservaDB</res-ref-name>

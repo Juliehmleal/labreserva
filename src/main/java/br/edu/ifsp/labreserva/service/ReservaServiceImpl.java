@@ -166,11 +166,8 @@ public class ReservaServiceImpl implements ReservaService {
                 throw new AcessoNegadoException("Você só pode cancelar as suas reservas.");
             if (!r.getStatus().estaAtiva())
                 throw new RegraViolada("Só reservas pendentes ou confirmadas podem ser canceladas.");
-            if (!admin) {
-                LocalDateTime inicio = r.getData().atTime(r.getHoraInicio());
-                if (!LocalDateTime.now(relogio).isBefore(inicio.minusHours(1)))
-                    throw new RegraViolada("O cancelamento é permitido até 1 hora antes do início. Procure o administrador.");
-            }
+            if (!admin && !r.dentroDoPrazoDeCancelamento(LocalDateTime.now(relogio)))
+                throw new RegraViolada("O cancelamento é permitido até 1 hora antes do início. Procure o administrador.");
             dao.atualizarStatus(id, StatusReserva.CANCELADA);
         });
     }
