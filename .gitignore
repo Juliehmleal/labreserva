@@ -37,3 +37,10 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### LabReserva ###
+out/
+*.class
+*.jar
+*.war
+*.log
+.idea/
