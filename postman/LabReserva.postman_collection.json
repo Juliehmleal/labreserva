@@ -52,6 +52,38 @@
       "name": "Auth",
       "item": [
         {
+          "name": "Encerrar sessão anterior (204 ou 401)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Garante que a coleção comece sem usuário logado, mesmo com cookie antigo no Postman.",
+                  "pm.test(\"status 204 ou 401\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([204, 401]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Me sem login (401)",
           "request": {
             "method": "GET",
