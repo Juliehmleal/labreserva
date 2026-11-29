@@ -1,5 +1,7 @@
 package br.edu.ifsp.labreserva.web.api;
 
+import br.edu.ifsp.labreserva.web.api.comandos.AgendaPublicaComando;
+import br.edu.ifsp.labreserva.web.api.comandos.DashboardComando;
 import br.edu.ifsp.labreserva.web.api.comandos.MeComando;
 
 /**
@@ -12,6 +14,8 @@ public final class ComandosApi {
 
     public static RegistroComandos criar() {
         return new RegistroComandos()
-                .registrar("GET", "/auth/me", new MeComando());
+                .registrar("GET", "/auth/me", new MeComando())
+                .registrar("GET", "/dashboard", new DashboardComando())
+                .registrar("GET", "/publico/agenda", new AgendaPublicaComando());
     }
 }

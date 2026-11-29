@@ -2,6 +2,8 @@ package br.edu.ifsp.labreserva.service;
 
 import br.edu.ifsp.labreserva.dao.LaboratorioDAO;
 import br.edu.ifsp.labreserva.dao.ReservaDAO;
+import br.edu.ifsp.labreserva.dto.AgendaPublicaDTO;
+import br.edu.ifsp.labreserva.dto.Montador;
 import br.edu.ifsp.labreserva.dto.UsuarioSessao;
 import br.edu.ifsp.labreserva.model.Laboratorio;
 import br.edu.ifsp.labreserva.model.Reserva;
@@ -19,6 +21,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -196,6 +199,18 @@ public class ReservaServiceImpl implements ReservaService {
             if (new LaboratorioDAO(con).buscarPorId(laboratorioId).isEmpty())
                 throw new NaoEncontradoException("Laboratório não encontrado.");
             return new ReservaDAO(con).agenda(laboratorioId, inicio, fim);
+        });
+    }
+
+    @Override
+    public AgendaPublicaDTO agendaPublica(String codigoLaboratorio, LocalDate data) {
+        String codigo = codigoLaboratorio == null ? "" : codigoLaboratorio.trim().toUpperCase();
+        LocalDate segunda = data.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        return Transacao.executar(ds, con -> {
+            Laboratorio lab = new LaboratorioDAO(con).buscarPorCodigo(codigo)
+                    .orElseThrow(() -> new NaoEncontradoException("Laboratório " + codigo + " não encontrado."));
+            List<Reserva> ocupadas = new ReservaDAO(con).agenda(lab.getId(), segunda, segunda.plusDays(4));
+            return Montador.agendaPublica(lab, segunda, ocupadas);   // D04: conversão no montador
         });
     }
 

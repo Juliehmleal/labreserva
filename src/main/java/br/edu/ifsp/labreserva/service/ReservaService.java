@@ -1,5 +1,6 @@
 package br.edu.ifsp.labreserva.service;
 
+import br.edu.ifsp.labreserva.dto.AgendaPublicaDTO;
 import br.edu.ifsp.labreserva.dto.UsuarioSessao;
 import br.edu.ifsp.labreserva.model.Reserva;
 import br.edu.ifsp.labreserva.model.enums.StatusReserva;
@@ -26,6 +27,12 @@ public interface ReservaService {
 
     /** Reservas ativas do laboratório entre as datas (inclusive). */
     List<Reserva> agenda(long laboratorioId, LocalDate inicio, LocalDate fim);
+
+    /**
+     * D03: agenda pública da semana que contém a data, sem login. Devolve só as faixas
+     * ocupadas, já como DTO, sem dados de quem reservou. Laboratório inexistente: 404.
+     */
+    AgendaPublicaDTO agendaPublica(String codigoLaboratorio, LocalDate data);
 
     List<Reserva> minhasReservas(UsuarioSessao usuario);
 
