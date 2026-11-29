@@ -67,7 +67,23 @@
                 "me"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Login com senha errada (401)",
@@ -99,7 +115,26 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});",
+                  "pm.test(\"mensagem genérica\", function () {",
+                  "    pm.expect(pm.response.json().erro).to.eql(\"E-mail ou senha inválidos.\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Login como admin",
@@ -131,7 +166,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"não devolve senha\", function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property(\"senha\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Me (200)",
@@ -149,7 +200,25 @@
                 "me"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"perfil ADMIN e sem senha\", function () {",
+                  "    const u = pm.response.json();",
+                  "    pm.expect(u.perfil).to.eql(\"ADMIN\");",
+                  "    pm.expect(u).to.not.have.property(\"senha\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Logout (204)",
@@ -167,7 +236,20 @@
                 "logout"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -204,7 +286,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"não devolve senha\", function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property(\"senha\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Listar laboratórios (200)",
@@ -221,7 +319,25 @@
                 "laboratorios"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"lista só com ativos para aluno\", function () {",
+                  "    const labs = pm.response.json();",
+                  "    pm.expect(labs).to.be.an(\"array\").that.is.not.empty;",
+                  "    labs.forEach(l => pm.expect(l.ativo).to.eql(true));",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Criar laboratório como aluno (403)",
@@ -252,7 +368,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Login como admin",
@@ -284,7 +416,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"não devolve senha\", function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property(\"senha\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Criar laboratório inválido (400)",
@@ -315,7 +463,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Criar laboratório (201)",
@@ -362,6 +526,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test(\"status 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"devolve o id gerado\", function () {",
+                  "    pm.expect(pm.response.json().id).to.be.a(\"number\");",
+                  "});",
                   "if (pm.response.code === 201) pm.collectionVariables.set(\"labCriadoId\", pm.response.json().id);"
                 ]
               }
@@ -398,7 +568,25 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"alterou nome e ativação\", function () {",
+                  "    const l = pm.response.json();",
+                  "    pm.expect(l.nome).to.eql(\"Laboratório de Robótica e IoT\");",
+                  "    pm.expect(l.ativo).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Editar laboratório inexistente (404)",
@@ -430,7 +618,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -458,7 +662,23 @@
                 }
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"só pendentes\", function () {",
+                  "    pm.response.json().forEach(r => pm.expect(r.status).to.eql(\"PENDENTE\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Aprovar pendente que conflita com confirmada (409)",
@@ -477,7 +697,23 @@
                 "aprovar"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Aprovar pendente (204)",
@@ -496,7 +732,20 @@
                 "aprovar"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Recusar pendente (204)",
@@ -515,7 +764,20 @@
                 "recusar"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Aprovar reserva inexistente (404)",
@@ -534,7 +796,23 @@
                 "aprovar"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Login como professor",
@@ -566,7 +844,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"não devolve senha\", function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property(\"senha\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Criar reserva (201)",
@@ -604,6 +898,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.test(\"status 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"professor: nasce CONFIRMADA\", function () {",
+                  "    pm.expect(pm.response.json().status).to.eql(\"CONFIRMADA\");",
+                  "});",
                   "if (pm.response.code === 201) pm.collectionVariables.set(\"reservaProfessorId\", pm.response.json().id);"
                 ]
               }
@@ -639,7 +939,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Criar reserva com dados inválidos (400)",
@@ -670,7 +986,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Criar reserva no sábado (422)",
@@ -701,7 +1033,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Criar reserva recorrente (201)",
@@ -733,7 +1081,25 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"3 ocorrências no mesmo grupo\", function () {",
+                  "    const rs = pm.response.json();",
+                  "    pm.expect(rs).to.have.lengthOf(3);",
+                  "    pm.expect(new Set(rs.map(r => r.grupoRecorrencia)).size).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Login como aluno",
@@ -765,7 +1131,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"não devolve senha\", function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property(\"senha\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Reserva recorrente como aluno (403)",
@@ -797,7 +1179,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Terceira reserva futura do aluno (422)",
@@ -828,7 +1226,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Cancelar reserva de outro usuário (403)",
@@ -846,7 +1260,23 @@
                 "{{reservaProfessorId}}"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Cancelar reserva já iniciada (422)",
@@ -864,7 +1294,23 @@
                 "1"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Cancelar reserva inexistente (404)",
@@ -882,7 +1328,23 @@
                 "999999"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Cancelar a própria reserva (204)",
@@ -900,7 +1362,20 @@
                 "8"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Listar as próprias reservas (200)",
@@ -917,7 +1392,28 @@
                 "reservas"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"aluno só vê as suas\", function () {",
+                  "    const rs = pm.response.json();",
+                  "    pm.expect(rs).to.not.be.empty;",
+                  "    rs.forEach(r => pm.expect(r.usuarioId).to.eql(rs[0].usuarioId));",
+                  "});",
+                  "pm.test(\"a cancelada aparece como CANCELADA\", function () {",
+                  "    pm.expect(pm.response.json().find(r => r.id === 8).status).to.eql(\"CANCELADA\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -939,7 +1435,23 @@
                 "dashboard"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Login como admin",
@@ -971,7 +1483,23 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"não devolve senha\", function () {",
+                  "    pm.expect(pm.response.json()).to.not.have.property(\"senha\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Dashboard (200)",
@@ -988,7 +1516,26 @@
                 "dashboard"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"DTO agregado completo\", function () {",
+                  "    const d = pm.response.json();",
+                  "    pm.expect(d).to.have.keys(\"semanaInicio\", \"semanaFim\", \"ocupacaoSemana\", \"reservasPorStatus\", \"laboratoriosMaisUsados\", \"horarioMaiorProcura\", \"usuariosOnline\");",
+                  "    pm.expect(d.laboratoriosMaisUsados.length).to.be.at.most(3);",
+                  "    pm.expect(d.usuariosOnline).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Logout (204)",
@@ -1006,7 +1553,20 @@
                 "logout"
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1039,7 +1599,27 @@
                 }
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"não expõe quem reservou\", function () {",
+                  "    const txt = pm.response.text();",
+                  "    [\"usuario\", \"nome\\\"\", \"email\", \"finalidade\"].forEach(c => pm.expect(txt).to.not.include(c));",
+                  "});",
+                  "pm.test(\"só faixas com data, início e fim\", function () {",
+                  "    pm.response.json().faixasOcupadas.forEach(f => pm.expect(f).to.have.keys(\"data\", \"inicio\", \"fim\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Agenda pública de laboratório inexistente (404)",
@@ -1063,7 +1643,23 @@
                 }
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"erro no formato {\\\"erro\\\": ...}\", function () {",
+                  "    pm.expect(pm.response.json()).to.have.property(\"erro\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
