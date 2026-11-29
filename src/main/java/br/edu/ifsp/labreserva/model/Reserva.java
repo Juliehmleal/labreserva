@@ -1,5 +1,6 @@
 package br.edu.ifsp.labreserva.model;
 
+import br.edu.ifsp.labreserva.model.enums.Perfil;
 import br.edu.ifsp.labreserva.model.enums.StatusReserva;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -119,6 +120,20 @@ public class Reserva {
 
     public String getNomeUsuario() {
         return nomeUsuario;
+    }
+
+    // ---------- Regra 6 (cancelamento), no domínio para servir ao serviço e às páginas ----------
+
+    /** O dono pode cancelar até 1 hora antes do início. */
+    public boolean dentroDoPrazoDeCancelamento(LocalDateTime agora) {
+        return agora.isBefore(data.atTime(horaInicio).minusHours(1));
+    }
+
+    /** Ativa e, para quem não é ADMIN, do próprio usuário e dentro do prazo. */
+    public boolean podeSerCanceladaPor(Perfil perfil, Long idUsuario, LocalDateTime agora) {
+        if (status == null || !status.estaAtiva()) return false;
+        if (perfil.podeCancelarQualquerReserva()) return true;
+        return usuarioId != null && usuarioId.equals(idUsuario) && dentroDoPrazoDeCancelamento(agora);
     }
 
     public void setNomeUsuario(String nomeUsuario) {
